@@ -1,0 +1,52 @@
+\documentclass[12pt]{article}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{minted}
+\usepackage{setspace}
+\usepackage{titlesec}
+\geometry{margin=2.5cm}
+\setminted{fontsize=\small, breaklines=true, breakanywhere=true, linenos}
+\onehalfspacing
+\titleformat{\section}{\large\bfseries}{\thesection.}{1em}{}
+
+\begin{document}
+
+% 1. Portada
+\input{01_portada}
+
+% 2. Resumen Ejecutivo
+\input{02_resumen}
+
+% 3. Introducción
+\input{03_introduccion}
+
+% 4. Descripción del Dataset
+\input{04_dataset}
+
+% 5. Limpieza y Preprocesamiento
+\input{05_preprocesamiento}
+
+% 6. Análisis Descriptivo
+\input{06_descriptivo}
+
+% 7. Análisis Bivariado y Multivariado
+\input{07_relaciones_mineria}
+
+% 8. Hallazgos Relevantes
+\input{08_hallazgos}
+
+% 9. Conclusiones
+\input{09_conclusiones}
+
+% 10. Anexos
+\input{10_anexos}
+
+\bibliographystyle{plain}
+\bibliography{11_referencias}
+\end{document}

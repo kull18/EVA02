@@ -1,0 +1,26 @@
+\section{Conclusiones y Aportaciones del Trabajo}
+
+Este estudio de minería de datos demuestra la viabilidad de aplicar analítica predictiva y algoritmos de machine learning sobre registros SCADA para optimizar el rendimiento y la planificación de plantas de generación solar fotovoltaica. Las principales conclusiones y aportaciones de este trabajo son:
+
+\subsection*{Implicaciones y Aportaciones Prácticas}
+
+\begin{itemize}
+    \item \textbf{Sensor Virtual de Eficiencia y Monitoreo de Derivas:} El modelo de regresión supervisado para el Inversor 01 funciona como un sensor virtual de alta precisión. Dado que el modelo estima la potencia AC esperada basándose en las condiciones instantáneas de entrada y variables temporales con un MAE de apenas $0.13$ kW, los operadores pueden configurar alarmas automáticas cuando la potencia real se desvíe negativamente por encima de este umbral durante varios intervalos diurnos continuos. Esto permite detectar derivas operativas, fallas de aislamiento o degradación prematura de inversores sin necesidad de instalar sensores físicos de irradiancia.
+    \item \textbf{Optimización del Mantenimiento Predictivo:} La segmentación obtenida mediante clustering identificó con solidez un grupo de **9 inversores con rendimiento degradado** (eficiencia promedio de $97.33\%$ frente al $97.98\%$ del grupo excelente). Esto permite orientar de manera directa y costo-eficiente los recursos del equipo de mantenimiento, priorizando la limpieza de suciedad localizada (*soiling*) o la inspección termográfica de los módulos asociados a los inversores \texttt{INV\_01}, \texttt{INV\_02}, \texttt{INV\_03}, \texttt{INV\_05}, \texttt{INV\_06}, \texttt{INV\_08}, \texttt{INV\_13}, \texttt{INV\_19} y \texttt{INV\_21}.
+    \item \textbf{Certeza en la Planificación y Despacho de Red:} El modelo de forecasting redujo el error de predicción horario a menos de la mitad en comparación con el baseline estacional naive, logrando un MAE de **47.57 kW** sobre la generación neta de la planta completa. Esta capacidad predictiva permite al operador comercial programar ofertas de despacho eléctrico con mayor certidumbre y evitar penalizaciones por incumplimiento de inyección de energía en el mercado eléctrico mayorista.
+\end{itemize}
+
+\subsection*{Reflexiones Metodológicas}
+
+El desarrollo de este proyecto demostró la importancia de alinear los algoritmos matemáticos con la física del sistema físico:
+1.  **Resolución de Colinealidad:** La eliminación de la potencia DC en la regresión de eficiencia demostró que el modelo puede aprender curvas complejas basándose en voltajes y corrientes puras, evitando sobreajustes numéricos espurios.
+2.  **Validación Temporal Obligatoria:** En modelados de series de tiempo de forecasting solar, el uso de validaciones cruzadas aleatorias clásicas es un error grave debido al riesgo de fuga de información del futuro (*data leakage*). La validación mediante \texttt{TimeSeriesSplit} demostró ser el único camino robusto para evaluar la estabilidad del pronóstico ante cambios temporales reales.
+
+\subsection*{Líneas de Trabajo Futuro}
+
+Para expandir el alcance de este estudio, se proponen las siguientes líneas de investigación:
+\begin{itemize}
+    \item **Modelado con Redes Neuronales Recurrentes:** Evaluar arquitecturas de Deep Learning como LSTM (Long Short-Term Memory), GRU o modelos basados en Transformers para capturar dependencias temporales de largo plazo en el forecasting.
+    \item **Incorporación de Variables Meteorológicas Externas:** Enriquecer las características del modelo integrando telemetría local de irradiancia en plano, temperatura de celda medida por sensores de contacto y velocidad del viento.
+    \item **Implementación de Algoritmos en Tiempo Real (Edge Computing):** Desarrollar micro-servicios basados en contenedores Docker para desplegar los sensores virtuales de eficiencia directamente en la pasarela SCADA de la subestación solar, permitiendo inferencias con latencia de segundos.
+\end{itemize}

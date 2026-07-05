@@ -1,0 +1,7 @@
+\section*{Resumen}
+
+Este reporte presenta un estudio completo de minería de datos aplicado a un conjunto de datos eléctricos reales de una planta solar fotovoltaica con 24 inversores, abarcando un periodo temporal de seis años. El objetivo principal es optimizar la gestión operativa, diagnosticar fallas de eficiencia mediante modelado predictivo y predecir la generación neta de potencia agregada de la planta. 
+
+En primer lugar, se aplicó un preprocesamiento avanzado que incluye la reconstrucción de variables nulas mediante correlación espacial, imputación temporal por interpolación lineal, y el establecimiento de filtros basados en la física operativa SCADA para descartar lecturas parásitas nocturnas. En segundo lugar, se implementó un flujo de modelado con tres enfoques complementarios: (a) aprendizaje supervisado mediante regresores Random Forest para modelar de forma honesta la eficiencia de conversión de inversores individuales frente a un baseline físico; (b) aprendizaje no supervisado mediante agrupamiento K-Means y jerárquico Ward con perfiles enriquecidos de operación para categorizar inversores en excelentes y degradados; y (c) forecasting temporal de la generación agregada utilizando un esquema de validación por ventanas móviles y contrastado con un baseline naive estacional. 
+
+Los resultados demuestran reducciones de error superiores al 50\% en comparación con los baselines físicos e históricos, sentando las bases para sistemas de sensores virtuales de monitoreo continuo y políticas de mantenimiento predictivo basadas en datos.

@@ -1,0 +1,53 @@
+\section{Análisis Descriptivo}
+
+El análisis exploratorio de datos (EDA) nos permite caracterizar las distribuciones de las señales eléctricas y descubrir de forma gráfica anomalías operativas ocultas en los sensores SCADA.
+
+\subsection*{Distribución de la Potencia Activa de la Planta}
+La potencia AC agregada de la planta muestra una distribución marcadamente bimodal, característica de la naturaleza intermitente de la energía solar. Un pico masivo se concentra en exactly $0.0$ kW correspondiente a la noche y días de lluvia densa, mientras que la distribución diurna se expande suavemente hasta alcanzar el pico máximo de generación al mediodía (superando los 1200 kW agregados en la planta).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figuras/distribucion_potencia_total.png}
+\caption{Distribución empírica de la Potencia AC agregada de la planta. Se observa el gran pico nocturno en $0.0$ y la dispersión de generación diurna.}
+\label{fig:distribucion_potencia}
+\end{figure}
+
+\subsection*{Distribución de Voltaje y Corriente DC}
+El comportamiento de las variables en el lado de corriente continua (DC) muestra que el voltaje de entrada se mantiene en un rango estrecho durante las horas de generación (típicamente entre 600V y 800V), mientras que la corriente DC varía linealmente en función de la irradiancia solar recibida, de $0$ a $35$ Amperios.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figuras/distribucion_dc_variables.png}
+\caption{Distribuciones e histogramas de voltaje DC y corriente DC en el inversor 01 durante el periodo analizado.}
+\label{fig:distribucion_dc}
+\end{figure}
+
+\subsection*{Análisis Comparativo de Inversores mediante Boxplots}
+Al comparar el comportamiento de generación de potencia AC de los 24 inversores a través de diagramas de caja (boxplots), se detectan variaciones notables de dispersión. Algunos inversores muestran medianas diurnas significativamente inferiores o rangos intercuartílicos encogidos, lo que es un indicio directo de diferencias de rendimiento espacial en el parque.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figuras/boxplot_comparativo_inversores.png}
+\caption{Boxplot comparativo de potencia AC diurna por inversor, evidenciando heterogeneidad operativa.}
+\label{fig:boxplot_comparativo}
+\end{figure}
+
+\subsection*{Curva de Eficiencia del Inversor 01 y Pérdidas por Temperatura}
+Para comprobar la hipótesis de la eficiencia térmica (\textbf{H1}), calculamos la relación física de conversión $\eta = P_{AC} / P_{DC}$. Las estadísticas descriptivas de esta eficiencia diurna arrojan una mediana de **96.8%**, lo cual es coherente físicamente con un inversor comercial sano. 
+
+Sin embargo, al graficar $\eta$ en función de la potencia DC de entrada, se observa un patrón claro: a potencias bajas la eficiencia escala rápidamente; alcanza su punto máximo de ~97.5\% en cargas intermedias; y luego decae notablemente hacia ~95.8\% cuando opera a carga nominal máxima (debido al calentamiento por efecto Joule y al coeficiente negativo de temperatura de los paneles).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figuras/curva_eficiencia_inv01.png}
+\caption{Curva de eficiencia de conversión del Inversor 01 frente a la potencia DC de entrada. Se aprecia el decaimiento por sobrecalentamiento térmico a carga máxima.}
+\label{fig:curva_eficiencia}
+\end{figure}
+
+\subsection*{Identificación de Anomalías Físicas SCADA}
+Durante la exploración, se detectaron 5 registros anómalos severos donde la irradiancia o el voltaje DC registraban valores sumamente altos, pero la potencia AC y la corriente eran exactamente cero durante el mediodía. Estos registros representan fallas críticas en los interruptores de protección o pérdidas de sincronía de red (inversor fuera de servicio) y fueron eliminados mediante un filtro de seguridad operativa:
+
+\begin{minted}{python}
+df_eda = df_eda[~((df_eda['inv_01_dc_voltage_inv_149580'] > 800) & 
+                  (df_eda['inv_01_ac_power_inv_149583'] == 0))]
+\end{minted}

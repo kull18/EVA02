@@ -1,0 +1,77 @@
+\section*{Anexos}
+\addcontentsline{toc}{section}{Anexos}
+
+\subsection*{A. Catálogo de Figuras y Archivos de Resultados}
+
+Todos los gráficos y figuras presentados en este reporte técnico se exportaron en alta resolución (300 DPI) y están almacenados en el directorio local de la planta:
+*   \texttt{figuras/distribucion\_potencia\_total.png} (Figura \ref{fig:distribucion_potencia})
+*   \texttt{figuras/distribucion\_dc\_variables.png} (Figura \ref{fig:distribucion_dc})
+*   \texttt{figuras/boxplot\_comparativo\_inversores.png} (Figura \ref{fig:boxplot_comparativo})
+*   \texttt{figuras/curva\_eficiencia\_inv01.png} (Figura \ref{fig:curva_eficiencia})
+*   \texttt{figuras/matriz\_correlacion\_inv01.png} (Figura \ref{fig:correlacion_inv01})
+*   \texttt{figuras/pairplot\_multivariado\_inv01.png} (Figura \ref{fig:pairplot})
+*   \texttt{figuras/matriz\_correlacion\_inversores.png} (Figura \ref{fig:correlacion_espacial})
+*   \texttt{figuras/descomposicion\_temporal\_total.png} (Figura \ref{fig:descomposicion})
+*   \texttt{figuras/acf\_pacf\_total.png} (Figura \ref{fig:acf_pacf})
+*   \texttt{figuras/regresion\_importancia\_features.png} (Figura \ref{fig:regresion_importancia})
+*   \texttt{figuras/regresion\_residuos\_inv01.png} (Figura \ref{fig:regresion_residuos})
+*   \texttt{figuras/clustering\_dendrograma.png} (Figura \ref{fig:dendrograma})
+*   \texttt{figuras/clustering\_pca\_2d.png} (Figura \ref{fig:clustering_pca})
+*   \texttt{figuras/forecasting\_importancia\_features.png} (Figura \ref{fig:forecasting_importancia})
+*   \texttt{figuras/forecasting\_planta.png} (Figura \ref{fig:forecasting_plot})
+
+\subsection*{B. Código Python: Búsqueda Multimétrica para Selección de K}
+
+El siguiente fragmento de código implementa la evaluación de K-Means utilizando Silhouette, Davies-Bouldin y Calinski-Harabasz para la selección dinámica de $K$:
+
+\begin{minted}{python}
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score, davies_bouldin_score, calinski_harabasz_score
+
+best_k = 3
+best_sil = -1.0
+for k in range(2, 7):
+    kmeans = KMeans(n_clusters=k, random_state=42)
+    labels = kmeans.fit_predict(X_scaled)
+    sil = silhouette_score(X_scaled, labels)
+    db = davies_bouldin_score(X_scaled, labels)
+    ch = calinski_harabasz_score(X_scaled, labels)
+    print(f"K={k} -> Silueta: {sil:.4f} | Davies-Bouldin: {db:.4f} | Calinski-Ch: {ch:.4f}")
+    if sil > best_sil:
+        best_sil = sil
+        best_k = k
+\end{minted}
+
+\subsection*{C. Código Python: Validación Temporal en Forecasting}
+
+Para evitar fuga de información en el pronóstico temporal de la planta agregada, se utilizó \texttt{TimeSeriesSplit}:
+
+\begin{minted}{python}
+from sklearn.model_selection import TimeSeriesSplit
+from sklearn.ensemble import RandomForestRegressor
+import numpy as np
+
+tscv = TimeSeriesSplit(n_splits=5)
+maes_cv = []
+
+for fold, (train_index, test_index) in enumerate(tscv.split(X_fore)):
+    X_train_cv, X_test_cv = X_fore.iloc[train_index], X_fore.iloc[test_index]
+    y_train_cv, y_test_cv = y_fore.iloc[train_index], y_fore.iloc[test_index]
+    
+    rf_cv = RandomForestRegressor(n_estimators=50, random_state=42, n_jobs=-1)
+    rf_cv.fit(X_train_cv, y_train_cv)
+    preds_cv = rf_cv.predict(X_test_cv)
+    
+    mae_fold = np.mean(np.abs(y_test_cv - preds_cv))
+    maes_cv.append(mae_fold)
+    print(f"Fold {fold+1} MAE: {mae_fold:.4f} kW")
+
+print(f"MAE Promedio de Validación Temporal: {np.mean(maes_cv):.4f} kW")
+\end{minted}
+
+\subsection*{D. Recomendaciones para Reproducibilidad}
+
+Para garantizar la reproducibilidad científica de los resultados obtenidos en este reporte:
+1.  **Entorno Virtual:** Use el entorno virtual configurado en la carpeta del proyecto (\texttt{.venv/}) que incluye las versiones de librerías congeladas (\texttt{pandas}, \texttt{scikit-learn}, \texttt{matplotlib}, \texttt{seaborn}, \texttt{statsmodels}, \texttt{nbconvert}).
+2.  **Semilla Aleatoria:** Fije la semilla \texttt{random\_state=42} en todos los algoritmos no deterministas (como \texttt{RandomForestRegressor} y \texttt{KMeans}) para asegurar la idéntica asignación de particiones y clusters.
+3.  **Rutas de Archivos:** Las figuras se guardan de manera automática en la carpeta local \texttt{figuras/} durante la ejecución secuencial de todas las celdas del Jupyter Notebook.

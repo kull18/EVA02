@@ -1,0 +1,55 @@
+\section{Análisis de relaciones entre variables de interés}
+
+En esta sección se estudian las interacciones multivariadas entre las variables eléctricas, tanto a nivel individual de inversor como a nivel espacial entre dispositivos, concluyendo con el análisis de la estructura temporal de la serie.
+
+\subsection*{Interacciones Multivariadas del Inversor 01}
+El análisis de correlación lineal para el Inversor 01 muestra que la potencia AC de salida está casi perfectamente correlacionada con la corriente DC de entrada ($r = 0.999$) y la corriente AC de salida ($r = 0.999$). El voltaje DC muestra una correlación moderada a baja, ya que el inversor opera con seguimiento del punto de máxima potencia (MPPT), manteniendo el voltaje relativamente estable independientemente de la corriente.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figuras/matriz_correlacion_inv01.png}
+\caption{Matriz de correlación lineal de Pearson para las variables internas del Inversor 01.}
+\label{fig:correlacion_inv01}
+\end{figure}
+
+Para complementar, el gráfico de pares (\texttt{pairplot}) multivariado revela las fuertes no linealidades en las esquinas inferiores de los diagramas de dispersión, que corresponden a los periodos de arranque (amanecer) y apagado (atardecer) del inversor fotovoltaico.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figuras/pairplot_multivariado_inv01.png}
+\caption{Diagrama de pares multivariado para el Inversor 01, mostrando las fronteras operativas físicas.}
+\label{fig:pairplot}
+\end{figure}
+
+\subsection*{Correlación Espacial entre Inversores}
+La planta fotovoltaica comparte las mismas condiciones de irradiancia y nubosidad general. Por lo tanto, la correlación de la potencia AC generada entre los 24 inversores es extremadamente alta ($r \ge 0.95$). Esta alta correlación espacial justifica el uso de imputaciones de vecinos directos para resolver vacíos de información o fallas temporales de comunicación.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figuras/matriz_correlacion_inversores.png}
+\caption{Matriz de correlación cruzada de potencia AC entre los 24 inversores de la planta.}
+\label{fig:correlacion_espacial}
+\end{figure}
+
+\subsection*{Descomposición Temporal de la Potencia Agregada}
+Al aplicar una descomposición temporal aditiva a la señal \texttt{total\_ac\_power}, se aíslan tres componentes fundamentales:
+1.  **Tendencia:** Muestra variaciones de mediano plazo asociadas a periodos nublados prolongados y cambios de estación anuales.
+2.  **Estacionalidad:** Revela un ciclo diurno recurrente de exactamente 24 horas, con picos simétricos al mediodía y planos extendidos a cero durante la noche.
+3.  **Residuos:** Capturan fluctuaciones rápidas (nubosidad intermitente de paso).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figuras/descomposicion_temporal_total.png}
+\caption{Descomposición aditiva (Tendencia, Estacionalidad y Residuos) de la potencia AC total.}
+\label{fig:descomposicion}
+\end{figure}
+
+\subsection*{Análisis de Autocorrelación (ACF y PACF)}
+El correlograma de autocorrelación (ACF) muestra una oscilación senoidal limpia que alcanza picos de correlación positiva de ~0.8 en desfases múltiplos de 24 horas (288 lags de 5 minutos), lo que demuestra la fuerte naturaleza estacional. El correlograma parcial (PACF) muestra una alta correlación en los primeros rezagos (1h a 2h), lo cual confirma que el comportamiento reciente es altamente predictor de la potencia inmediata.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{figuras/acf_pacf_total.png}
+\caption{Gráficos de Autocorrelación (ACF) y Autocorrelación Parcial (PACF) para la serie de tiempo.}
+\label{fig:acf_pacf}
+\end{figure}

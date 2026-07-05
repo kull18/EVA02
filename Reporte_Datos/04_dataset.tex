@@ -1,0 +1,29 @@
+\section{Descripción del Dataset}
+
+El dataset principal utilizado para este estudio se encuentra en el archivo \texttt{2107\_electrical\_data.csv}, el cual contiene registros detallados de telemetría de una planta solar fotovoltaica con 24 inversores distribuidos geográficamente en campo. La base de datos original tiene un peso en disco de aproximadamente 438 megabytes.
+
+Las dimensiones físicas del conjunto de datos son de **632,952 filas** y **120 columnas**. El rango temporal del conjunto cubre de forma ininterrumpida desde el **1 de noviembre de 2017** a las 00:00:00 hasta el **7 de noviembre de 2023** a las 23:55:00, con registros tomados a una resolución periódica constante de **cinco minutos**.
+
+A continuación, se describen las variables principales que componen el dataset para cada uno de los inversores $i$ (donde $i \in [1, 24]$):
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Columna Ejemplo} & \textbf{Tipo de Dato} & \textbf{Descripción} \\
+\midrule
+\texttt{measured\_on} & \texttt{datetime64[us]} & Marca de tiempo principal del SCADA. \\
+\texttt{inv\_i\_dc\_current\_inv\_...} & \texttt{float64} & Corriente continua de entrada al Inversor $i$ (A). \\
+\texttt{inv\_i\_dc\_voltage\_inv\_...} & \texttt{float64} & Voltaje continuo de entrada al Inversor $i$ (V). \\
+\texttt{inv\_i\_ac\_current\_inv\_...} & \texttt{float64} & Corriente alterna de salida del Inversor $i$ (A). \\
+\texttt{inv\_i\_ac\_voltage\_inv\_...} & \texttt{float64} & Voltaje de salida de la fase de corriente alterna (V). \\
+\texttt{inv\_i\_ac\_power\_inv\_...} & \texttt{float64} & Potencia activa de salida en corriente alterna (kW). \\
+\texttt{total\_ac\_power} (agregada) & \texttt{float64} & Suma total de potencia AC generada por la planta (kW). \\
+\bottomrule
+\end{tabular}
+\caption{Variables principales del dataset de telemetría solar}
+\label{tab:dataset_variables}
+\end{table}
+
+El dataset cuenta con 119 columnas numéricas de precisión decimal flotante (\texttt{float64}) y 1 columna temporal de registro (\texttt{measured\_on}). En la sección de preprocesamiento se detallan los nulos detectados por canal y los algoritmos aplicados para garantizar un conjunto libre de registros nulos antes de alimentar los modelos matemáticos.

@@ -1,0 +1,53 @@
+\section{Limpieza y Preprocesamiento}
+
+Para garantizar la calidad analítica y evitar que los modelos matemáticos se sesguen debido a lecturas de sensores defectuosas o vacíos temporales, se implementó un pipeline secuencial de preparación de datos en memoria sobre el DataFrame \texttt{df\_eda}.
+
+\subsection*{Establecimiento del Índice Temporal}
+La columna \texttt{measured\_on} se convirtió explícitamente a tipo \texttt{datetime64} y se configuró como el índice principal (\texttt{DatetimeIndex}) del DataFrame, permitiendo operaciones lógicas basadas en tiempo e interpolaciones precisas:
+
+\begin{minted}{python}
+if df_eda.index.name != 'measured_on':
+    df_eda['measured_on'] = pd.to_datetime(df_eda['measured_on'])
+    df_eda.set_index('measured_on', inplace=True)
+\end{minted}
+
+\subsection*{Imputación Espacial del Voltaje DC (Inversor 05)}
+El Inversor 05 presentaba una pérdida del 100\% de lecturas en su columna de voltaje continuo \texttt{inv\_05\_dc\_voltage\_inv\_149600}. Aprovechando la correlación espacial superior a $0.995$ demostrada en el EDA entre inversores geográficamente adyacentes, se reconstruyó la señal utilizando el promedio directo de sus vecinos sanos, el Inversor 04 y el Inversor 06:
+
+\begin{minted}{python}
+df_eda['inv_05_dc_voltage_inv_149600'] = (
+    df_eda['inv_04_dc_voltage_inv_149595'] + 
+    df_eda['inv_06_dc_voltage_inv_149605']
+) / 2.0
+\end{minted}
+
+\subsection*{Filtro de Ruido Nocturno SCADA}
+Durante la noche (entre las 19:00 y las 05:00 horas), los sensores ópticos y transductores registran pequeñas corrientes y potencias parásitas debidas al ruido electromagnético del inversor inactivo. Basándonos en la física operativa, forzamos a exactamente $0.0$ estas columnas durante la máscara nocturna:
+
+\begin{minted}{python}
+power_cols_all = [c for c in df_eda.columns if 'power' in c]
+current_cols_all = [c for c in df_eda.columns if 'current' in c]
+night_mask = (df_eda.index.hour >= 19) | (df_eda.index.hour < 5)
+
+df_eda.loc[night_mask, power_cols_all] = 0.0
+df_eda.loc[night_mask, current_cols_all] = 0.0
+\end{minted}
+
+\subsection*{Interpolación Temporal Diurna}
+Para rellenar la cantidad residual de valores nulos diurnos ($0.27\%$ del total del dataset, ocasionados por micro-cortes en la comunicación SCADA), se aplicó interpolación lineal basada en el tiempo, asegurando un dataset limpio con **cero valores nulos**:
+
+\begin{minted}{python}
+df_eda = df_eda.interpolate(method='time').bfill().ffill()
+\end{minted}
+
+\subsection*{Ingeniería de Características (Features)}
+Se generaron variables cíclicas para representar el tiempo, mapeando la hora del día y el mes del año mediante transformaciones de seno y coseno. Esto permite que los modelos no lineales comprendan que la hora 23:55 está adyacente a la hora 00:00:
+
+\begin{minted}{python}
+df_eda['hour_sin'] = np.sin(2 * np.pi * df_eda.index.hour / 24.0)
+df_eda['hour_cos'] = np.cos(2 * np.pi * df_eda.index.hour / 24.0)
+df_eda['month_sin'] = np.sin(2 * np.pi * df_eda.index.month / 12.0)
+df_eda['month_cos'] = np.cos(2 * np.pi * df_eda.index.month / 12.0)
+\end{minted}
+
+Adicionalmente, se generó la columna \texttt{total\_ac\_power} como la suma totalizada de la potencia activa generada por los 24 inversores de la planta fotovoltaica.

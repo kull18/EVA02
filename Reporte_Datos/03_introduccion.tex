@@ -1,0 +1,47 @@
+\section{Introducción}
+
+En la actualidad, la energía solar fotovoltaica se ha posicionado como uno de los pilares de la transición energética global. La operación de las plantas solares a gran escala depende críticamente de sistemas de supervisión, control y adquisición de datos (SCADA), los cuales registran continuamente flujos masivos de variables eléctricas (como voltajes, corrientes y potencias) en corriente directa (DC) y corriente alterna (AC) en decenas de inversores distribuidos en campo. 
+
+En este contexto, la minería de datos aplicada a la telemetría SCADA ofrece una oportunidad sin precedentes para detectar fallas invisibles, optimizar programas de mantenimiento preventivo y planificar el suministro de energía inyectada a la red de transmisión. Este reporte técnico detalla un pipeline completo de análisis y modelado aplicado a una base de datos eléctrica de una planta solar fotovoltaica con 24 inversores monitoreados cada cinco minutos a lo largo de seis años \cite{LYU2021117307}.
+
+El análisis exploratorio de datos (EDA) nos permite conocer el comportamiento del sistema solar ante variaciones climáticas, identificar inversores anómalos o subcalibrados y estudiar las no linealidades asociadas al incremento de temperatura en celdas de silicio. Las fases subsiguientes de modelado supervisado, clustering y forecasting temporal buscan transformar esta gran masa de datos crudos en conocimiento accionable y predictivo para los operadores del parque de generación.
+
+\subsection*{Objetivos}
+\subsubsection*{Objetivo General}
+
+Desarrollar y evaluar un pipeline integral de minería de datos sobre registros SCADA para optimizar la eficiencia de conversión eléctrica, categorizar el rendimiento de los inversores fotovoltaicos y pronosticar la generación de potencia neta de la planta solar.
+
+\subsubsection*{Objetivos Específicos}
+
+\begin{itemize}
+    \item Realizar un análisis exploratorio y descriptivo multidimensional para detectar fallas de sensores y anomalías de comportamiento eléctrico.
+    \item Implementar técnicas avanzadas de imputación espacial y filtros físicos operativos para limpiar lecturas de corriente y potencia parásitas.
+    \item Desarrollar modelos de regresión supervisados para estimar de forma honesta la eficiencia física del inversor y contrastar contra baselines estáticos.
+    \item Aplicar clustering multi-métrico y análisis jerárquico Ward para clasificar inversores según su salud operativa.
+    \item Construir un modelo de forecasting temporal para estimar la potencia AC agregada de la planta en horizontes de corto plazo.
+\end{itemize}
+
+\subsection*{Metodología Utilizada}
+
+El enfoque metodológico del trabajo se compone de las siguientes etapas estructuradas:
+
+\begin{itemize}
+    \item \textbf{Ingesta de Datos SCADA:} Carga de la serie temporal de 632,952 filas y 120 columnas correspondiente a las lecturas eléctricas registradas en campo.
+    \item \textbf{Preprocesamiento de Datos (Fase 3):} Definición de índices de tiempo, imputación por correlación de vecinos directos, filtrado físico de ruido SCADA nocturno e interpolación temporal de nulos diurnos.
+    \item \textbf{Análisis de Relaciones y EDA (Fase 2):} Cálculo de matrices de correlación espacial, curvas de eficiencia física reales y análisis de autocorrelación (ACF/PACF).
+    \item \textbf{Flujo de Modelado Predictivo (Fase 4):} Desarrollo paralelo de regresión de eficiencia, segmentación operativa por K-Means/Jerárquico y forecasting de potencia acumulada.
+    \item \textbf{Validación y Benchmarking (Fase 5):} Evaluación mediante validación cruzada clásica y temporal, y comparación contra baselines físicos y naive.
+    \item \textbf{Discusión y Conclusiones (Fases 6 y 7):} Discusión sobre física del sistema, limitaciones de tamaño muestral en clustering e impactos prácticos de los resultados en mantenimiento y despacho de red.
+\end{itemize}
+
+La metodología implementada en este trabajo se alinea de forma estricta con los estándares recomendados en la literatura científica para el análisis exploratorio de datos \cite{tukey_eda}.
+
+\subsection*{Hipótesis del análisis}
+
+Para orientar el proceso exploratorio y de modelado, se establecen las siguientes hipótesis de trabajo:
+
+\begin{itemize}
+    \item \textbf{H1 (Eficiencia Térmica):} La eficiencia real de conversión del inversor ($\eta = P_{AC}/P_{DC}$) no es constante durante el día, sino que decae en las horas de máxima irradiancia (mediodía) debido a pérdidas por calentamiento de las celdas de silicio.
+    \item \textbf{H2 (Salud Operativa Local):} Existen inversores que operan bajo un perfil de eficiencia consistentemente inferior debido a degradación de componentes, suciedad localizada o fallas de calibración de sensores.
+    \item \textbf{H3 (Predictibilidad de Corto Plazo):} El perfil temporal de la planta solar presenta una fuerte estacionalidad diaria (24 horas) y una memoria de corto plazo que permite predecir la generación agregada mediante lags históricos.
+\end{itemize}
